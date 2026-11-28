@@ -77,8 +77,8 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
   };
 
   const exportCsv = () => {
-    const columns = ['id', 'speciesName', 'lengthCm', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoUrl', 'isLegal'];
-    const rows = [columns, ...entries.map((entry) => columns.map((key) => (entry as unknown as Record<string, unknown>)[key]))];
+    const columns = ['id', 'speciesName', 'lengthCm', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoAttached', 'isLegal'];
+    const rows = [columns, ...entries.map((entry) => columns.map((key) => key === 'photoAttached' ? Boolean(entry.photoUrl) : (entry as unknown as Record<string, unknown>)[key]))];
     const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
     downloadFile('\uFEFF' + csv, `tidecast-catches-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
     setMessage(`CSV export prepared with ${entries.length} row(s). Use JSON for full photo-preserving restoration.`);
