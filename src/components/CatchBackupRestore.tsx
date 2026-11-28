@@ -45,7 +45,7 @@ function downloadFile(contents: string, filename: string, type: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function csvCell(value: unknown): string {
