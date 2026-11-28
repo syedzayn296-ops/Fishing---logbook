@@ -77,11 +77,15 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
   };
 
   const exportCsv = () => {
-    const columns = ['id', 'speciesName', 'lengthCm', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoAttached', 'isLegal'];
-    const rows = [columns, ...entries.map((entry) => columns.map((key) => key === 'photoAttached' ? Boolean(entry.photoUrl) : (entry as unknown as Record<string, unknown>)[key]))];
-    const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
-    downloadFile('\uFEFF' + csv, `tidecast-catches-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
-    setMessage(`CSV export prepared with ${entries.length} row(s). Use JSON for full photo-preserving restoration.`);
+    try {
+      const columns = ['id', 'speciesName', 'lengthCm', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoAttached', 'isLegal'];
+      const rows = [columns, ...entries.map((entry) => columns.map((key) => key === 'photoAttached' ? Boolean(entry.photoUrl) : (entry as unknown as Record<string, unknown>)[key]))];
+      const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+      downloadFile('\uFEFF' + csv, `tidecast-catches-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
+      setMessage(`CSV export prepared with ${entries.length} row(s). Use JSON for full photo-preserving restoration.`);
+    } catch {
+      setMessage('CSV export could not be created. Check available device memory and try again.');
+    }
   };
 
   const importBackup = async (file?: File) => {
@@ -124,8 +128,13 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
           exportedAt: new Date().toISOString(), recordCount: entries.length, catches: entries,
         };
         downloadFile(JSON.stringify(safetyBackup, null, 2), `tidecast-pre-restore-safety-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, 'application/json');
+        const backupSaved = window.confirm('TideCast has started the safety-backup download. Before replacing your diary, confirm that the backup file is visible in your browser downloads and has been saved. Choose Cancel if the download did not appear.');
+        if (!backupSaved) {
+          setMessage('Restore cancelled. Your existing diary has not been replaced.');
+          return;
+        }
         onRestore(deduplicatedImport);
-        setMessage(`Diary replaced with ${deduplicatedImport.length} validated record(s). A safety backup of the previous diary was downloaded.`);
+        setMessage(`Diary replaced with ${deduplicatedImport.length} validated record(s). You confirmed the safety backup was saved.`);
       } else {
         setMessage('No changes made. Enter MERGE or REPLACE exactly to continue.');
       }
