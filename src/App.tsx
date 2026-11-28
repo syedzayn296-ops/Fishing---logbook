@@ -263,7 +263,7 @@ export default function App() {
           <div className="animate-in fade-in duration-200">
             <CatchInsights entries={catches} />
             <FishingIntelligence entries={catches} />
-            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} onRestoreEntries={handleRestoreCatches} saveError={catchSaveError} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
+            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} onRestoreEntries={handleRestoreCatches} saveError={catchSaveError} loadError={storageLoadFailedRef.current} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
           </div>
         )}
 
