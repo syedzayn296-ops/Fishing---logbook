@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { CoastalLocation, MarineWeatherData, CatchLogEntry, TideExtremum, TidePoint, TideSourceInfo } from './types';
 import { SA_FISHING_LOCATIONS } from './data/saLocations';
 import { calculateTidesForDay, getMoonPhaseInfo, getSolunarPeriods } from './utils/tideEngine';
@@ -33,15 +33,23 @@ export default function App() {
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [liveTide, setLiveTide] = useState<{ curvePoints: TidePoint[]; extrema: TideExtremum[]; source: TideSourceInfo } | null>(null);
 
+  const storageLoadFailedRef = useRef(false);
+  const [catchSaveError, setCatchSaveError] = useState(false);
+
   const [catches, setCatches] = useState<CatchLogEntry[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as CatchLogEntry[];
-        return Array.isArray(parsed) ? parsed.filter((entry) => !String(entry.id).startsWith('sample-')) : [];
+        const parsed: unknown = JSON.parse(saved);
+        if (!Array.isArray(parsed)) {
+          storageLoadFailedRef.current = true;
+          return [];
+        }
+        return parsed.filter((entry): entry is CatchLogEntry => entry && typeof entry === 'object' && !String((entry as CatchLogEntry).id).startsWith('sample-'));
       }
     } catch (e) {
       console.error('Failed to parse saved catches:', e);
+      storageLoadFailedRef.current = true;
     }
     // Fresh installs start empty so Fishing Intelligence is based only on the angler's real catches.
     // Also remove the old built-in demo catches from existing local storage.
@@ -49,8 +57,15 @@ export default function App() {
   });
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(catches)); }
-    catch (e) { console.error('Failed to save catches:', e); }
+    // Never overwrite an unreadable existing logbook with an empty array.
+    if (storageLoadFailedRef.current) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catches));
+      setCatchSaveError(false);
+    } catch (e) {
+      console.error('Failed to save catches:', e);
+      setCatchSaveError(true);
+    }
   }, [catches]);
 
   // Keep the "NOW" tide status and current tide trend moving while the app stays open.
@@ -206,6 +221,11 @@ export default function App() {
 
   const handleDeleteCatch = (id: string) => setCatches((prev) => prev.filter((c) => c.id !== id));
 
+  const handleRestoreCatches = (restored: CatchLogEntry[]) => {
+    storageLoadFailedRef.current = false;
+    setCatches(restored);
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
       <Header activeTab={activeTab} setActiveTab={setActiveTab} selectedLocation={selectedLocation} setSelectedLocation={setSelectedLocation} selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentTideHeight={tideData.currentHeight} currentTideTrend={tideData.currentTrend} moonInfo={moonInfo} />
@@ -243,7 +263,7 @@ export default function App() {
           <div className="animate-in fade-in duration-200">
             <CatchInsights entries={catches} />
             <FishingIntelligence entries={catches} />
-            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
+            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} onRestoreEntries={handleRestoreCatches} saveError={catchSaveError} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
           </div>
         )}
 
