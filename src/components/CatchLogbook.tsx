@@ -5,11 +5,14 @@ import { SA_FISHING_LOCATIONS } from '../data/saLocations';
 import { BookOpen, Plus, Trash2, Calendar, MapPin, Fish, AlertCircle, CheckCircle2, Award, Scale, Ruler, Search, BarChart3, X, Filter, Compass } from 'lucide-react';
 import { CatchSpeciesBarChart } from './CatchSpeciesBarChart';
 import { ProductiveSpotsMap } from './ProductiveSpotsMap';
+import { CatchBackupRestore } from './CatchBackupRestore';
 
 interface CatchLogbookProps {
   entries: CatchLogEntry[];
   onAddEntry: (entry: CatchLogEntry) => void;
   onDeleteEntry: (id: string) => void;
+  onRestoreEntries: (entries: CatchLogEntry[]) => void;
+  saveError?: boolean;
   defaultLocation?: string;
   defaultTideState?: string;
 }
@@ -18,6 +21,8 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
   entries,
   onAddEntry,
   onDeleteEntry,
+  onRestoreEntries,
+  saveError = false,
   defaultLocation = 'False Bay',
   defaultTideState = 'Rising (Flood)',
 }) => {
@@ -93,6 +98,12 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
 
   return (
     <div className="space-y-6">
+      <CatchBackupRestore entries={entries} onRestore={onRestoreEntries} />
+      {saveError && (
+        <div role="alert" className="rounded-xl border border-rose-700 bg-rose-950/60 p-3 text-xs text-rose-200">
+          <strong>Catch diary could not be saved to this device.</strong> Your latest changes may be lost if you close or refresh the app. Export a backup if your existing records are still visible, and check available browser storage.
+        </div>
+      )}
       
       {/* Top Banner & Quick Stats */}
       <div className="bg-gradient-to-r from-emerald-950/70 via-slate-900 to-cyan-950/70 border border-emerald-500/20 rounded-2xl p-5 shadow-xl">
