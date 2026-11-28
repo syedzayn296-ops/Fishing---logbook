@@ -30,6 +30,7 @@ function isCatchEntry(value: unknown): value is CatchLogEntry {
     typeof item.tideState === 'string' &&
     typeof item.timestamp === 'string' && !Number.isNaN(Date.parse(item.timestamp)) &&
     (item.lengthCm === undefined || (typeof item.lengthCm === 'number' && Number.isFinite(item.lengthCm))) &&
+    (item.measurementType === undefined || ['fork_length', 'total_length', 'disc_width', 'standard_length'].includes(String(item.measurementType))) &&
     (item.weightKg === undefined || (typeof item.weightKg === 'number' && Number.isFinite(item.weightKg))) &&
     (item.notes === undefined || typeof item.notes === 'string') &&
     (item.photoUrl === undefined || typeof item.photoUrl === 'string') &&
@@ -78,7 +79,7 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
 
   const exportCsv = () => {
     try {
-      const columns = ['id', 'speciesName', 'lengthCm', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoAttached', 'isLegal'];
+      const columns = ['id', 'speciesName', 'lengthCm', 'measurementType', 'weightKg', 'location', 'baitOrLure', 'tideState', 'timestamp', 'notes', 'photoAttached', 'isLegal'];
       const rows = [columns, ...entries.map((entry) => columns.map((key) => key === 'photoAttached' ? Boolean(entry.photoUrl) : (entry as unknown as Record<string, unknown>)[key]))];
       const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
       downloadFile('\uFEFF' + csv, `tidecast-catches-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
