@@ -356,7 +356,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
                 <Scale className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
               <span className="text-[10px] block mt-1 text-slate-400">
-                Species-based estimate using the measurement type shown above, where a matching published relationship is available. You can edit it or enter a measured weight.
+                Species-based estimate using the measurement type shown above, where a documented species-specific relationship is available. You can edit it or enter a measured weight.
               </span>
             </div>
 
