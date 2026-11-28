@@ -6,7 +6,7 @@ import { BookOpen, Plus, Trash2, Calendar, MapPin, Fish, AlertCircle, CheckCircl
 import { CatchSpeciesBarChart } from './CatchSpeciesBarChart';
 import { ProductiveSpotsMap } from './ProductiveSpotsMap';
 import { CatchBackupRestore } from './CatchBackupRestore';
-import { estimateCatchWeightKg } from '../data/weightEstimates';
+import { ADDITIONAL_WEIGHT_SPECIES, estimateCatchWeightKg, getCatchMeasurementLabel, getCatchMeasurementType } from '../data/weightEstimates';
 
 interface CatchLogbookProps {
   entries: CatchLogEntry[];
@@ -60,6 +60,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
       id: `catch-${Date.now()}`,
       speciesName: finalSpecies,
       lengthCm: lengthCm ? parseFloat(lengthCm) : undefined,
+      measurementType: getCatchMeasurementType(finalSpecies) ?? undefined,
       weightKg: weightKg ? parseFloat(weightKg) : undefined,
       location,
       baitOrLure: baitOrLure.trim() || 'Not specified',
@@ -284,6 +285,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
                     {s.commonName}
                   </option>
                 ))}
+                <optgroup label="Additional species with measurement references">{ADDITIONAL_WEIGHT_SPECIES.map((name) => <option key={name} value={name}>{name}</option>)}</optgroup>
                 <option value="Other">Other / Unlisted Species</option>
               </select>
             </div>
@@ -307,12 +309,12 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
             {/* Fork Length (cm) */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1">
-                Length (cm)
+                {getCatchMeasurementLabel(speciesName)}
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  step="0.5"
+                  step="any"
                   min="5"
                   max="350"
                   placeholder={minLegal ? `Min legal: ${minLegal}cm` : 'e.g. 45'}
@@ -343,7 +345,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
               <div className="relative">
                 <input
                   type="number"
-                  step="0.1"
+                  step="any"
                   min="0.1"
                   max="400"
                   placeholder={estimateCatchWeightKg(speciesName, lengthCm) || "Enter manually if known"}
@@ -532,7 +534,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-800 text-xs">
                   {entry.lengthCm && (
                     <div className="bg-slate-800/40 p-2 rounded-lg">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Length</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{entry.measurementType === 'fork_length' ? 'Fork length' : entry.measurementType === 'total_length' ? 'Total length' : entry.measurementType === 'disc_width' ? 'Disc width' : entry.measurementType === 'standard_length' ? 'Standard length' : 'Length'}</span>
                       <span className="text-sm font-bold text-cyan-300 font-mono">{entry.lengthCm} cm</span>
                     </div>
                   )}
