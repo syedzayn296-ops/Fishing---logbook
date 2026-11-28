@@ -13,6 +13,7 @@ interface CatchLogbookProps {
   onDeleteEntry: (id: string) => void;
   onRestoreEntries: (entries: CatchLogEntry[]) => void;
   saveError?: boolean;
+  loadError?: boolean;
   defaultLocation?: string;
   defaultTideState?: string;
 }
@@ -23,6 +24,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
   onDeleteEntry,
   onRestoreEntries,
   saveError = false,
+  loadError = false,
   defaultLocation = 'False Bay',
   defaultTideState = 'Rising (Flood)',
 }) => {
@@ -99,6 +101,11 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
   return (
     <div className="space-y-6">
       <CatchBackupRestore entries={entries} onRestore={onRestoreEntries} />
+      {loadError && (
+        <div role="alert" className="rounded-xl border border-amber-700 bg-amber-950/60 p-3 text-xs text-amber-200">
+          <strong>Existing catch data could not be read.</strong> TideCast has deliberately not overwritten the stored data. The diary may appear empty until you restore a valid JSON backup. Do not clear this browser’s site data.
+        </div>
+      )}
       {saveError && (
         <div role="alert" className="rounded-xl border border-rose-700 bg-rose-950/60 p-3 text-xs text-rose-200">
           <strong>Catch diary could not be saved to this device.</strong> Your latest changes may be lost if you close or refresh the app. Export a backup if your existing records are still visible, and check available browser storage.
