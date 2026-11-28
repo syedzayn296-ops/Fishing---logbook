@@ -45,13 +45,13 @@ const EQUATIONS: Record<string, WeightEquation> = {
   },
   'Poenskop (Black Musselcracker)': {
     measurement: 'fork_length', inputUnit: 'mm',
-    coefficient: 0.000018, exponent: 3.037, outputUnit: 'g',
-    source: 'Buxton & Clark 1991, South-East Cape; ORI 2013',
+    coefficient: 0.00002236, exponent: 3.0355, outputUnit: 'g',
+    source: 'Buxton & Clarke 1989, Eastern Cape; ORI 2013',
   },
   'White Musselcracker (Brusher)': {
     measurement: 'fork_length', inputUnit: 'mm',
-    coefficient: 0.00004, exponent: 2.8553, outputUnit: 'g',
-    source: 'Brouwer & Griffiths 2005, Tsitsikamma; ORI 2013',
+    coefficient: 0.000018, exponent: 3.037, outputUnit: 'g',
+    source: 'Buxton & Clarke 1991, South-East Cape; ORI 2013',
   },
   'Cape Snoek': {
     measurement: 'total_length', inputUnit: 'mm',
