@@ -111,6 +111,13 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
           <strong>Catch diary could not be saved to this device.</strong> Your latest changes may be lost if you close or refresh the app. Export a backup if your existing records are still visible, and check available browser storage.
         </div>
       )}
+      {!loadError && entries.length === 0 && (
+        <div className="rounded-xl border border-cyan-500/25 bg-cyan-950/30 p-4 space-y-2">
+          <p className="text-sm font-semibold text-cyan-100">Your TideCast diary is ready for your first catch.</p>
+          <p className="text-xs leading-relaxed text-slate-300">This is a fresh, personal logbook — no sample catches have been added. Your records are stored in this browser on this device, not in an online account. Back up your diary regularly using the JSON option above; it preserves attached catch photos.</p>
+          <p className="text-xs text-slate-400">Changing devices, using a different browser, or clearing this browser’s site data will not transfer your catches automatically.</p>
+        </div>
+      )}
       
       {/* Top Banner & Quick Stats */}
       <div className="bg-gradient-to-r from-emerald-950/70 via-slate-900 to-cyan-950/70 border border-emerald-500/20 rounded-2xl p-5 shadow-xl">
@@ -441,7 +448,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
           <div>
             <h4 className="text-sm font-semibold text-slate-300">No catches logged yet</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-              Start building your South African angling history. Log your fish with length, location, and tide stage.
+              Record your first real catch to start building your South African angling history. Add the details you know — you can leave measurements blank.
             </p>
           </div>
           <button
