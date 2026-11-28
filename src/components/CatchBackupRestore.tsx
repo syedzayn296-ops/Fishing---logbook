@@ -100,8 +100,14 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
         throw new Error('Backup validation failed: record count or one or more catch records are invalid. No records were changed.');
       }
       const imported = backup.catches;
+      const importedIds = new Set<string>();
+      const deduplicatedImport = imported.filter((entry) => {
+        if (importedIds.has(entry.id)) return false;
+        importedIds.add(entry.id);
+        return true;
+      });
       const existingIds = new Set(entries.map((entry) => entry.id));
-      const uniqueImported = imported.filter((entry) => !existingIds.has(entry.id));
+      const uniqueImported = deduplicatedImport.filter((entry) => !existingIds.has(entry.id));
       const duplicates = imported.length - uniqueImported.length;
       const mode = window.prompt(
         `Validated ${imported.length} records (including any photos).\n\nType MERGE to add records without duplicate IDs, or REPLACE to replace the current diary.\n\nREPLACE first downloads a safety backup of the current diary.`,
@@ -118,8 +124,8 @@ export const CatchBackupRestore: React.FC<Props> = ({ entries, onRestore }) => {
           exportedAt: new Date().toISOString(), recordCount: entries.length, catches: entries,
         };
         downloadFile(JSON.stringify(safetyBackup, null, 2), `tidecast-pre-restore-safety-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, 'application/json');
-        onRestore(imported);
-        setMessage(`Diary replaced with ${imported.length} validated record(s). A safety backup of the previous diary was downloaded.`);
+        onRestore(deduplicatedImport);
+        setMessage(`Diary replaced with ${deduplicatedImport.length} validated record(s). A safety backup of the previous diary was downloaded.`);
       } else {
         setMessage('No changes made. Enter MERGE or REPLACE exactly to continue.');
       }
