@@ -22,6 +22,20 @@ const STORAGE_KEY = 'sa_fishing_logbook_v1';
 const WEATHER_REFRESH_MS = 60 * 60 * 1000;
 const TIDE_CLOCK_REFRESH_MS = 60 * 1000;
 
+function isStoredCatchEntry(value: unknown): value is CatchLogEntry {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === 'string' && item.id.length > 0 &&
+    typeof item.speciesName === 'string' && typeof item.location === 'string' &&
+    typeof item.baitOrLure === 'string' && typeof item.tideState === 'string' &&
+    typeof item.timestamp === 'string' && !Number.isNaN(Date.parse(item.timestamp)) &&
+    (item.lengthCm === undefined || (typeof item.lengthCm === 'number' && Number.isFinite(item.lengthCm))) &&
+    (item.weightKg === undefined || (typeof item.weightKg === 'number' && Number.isFinite(item.weightKg))) &&
+    (item.notes === undefined || typeof item.notes === 'string') &&
+    (item.photoUrl === undefined || typeof item.photoUrl === 'string') &&
+    (item.isLegal === undefined || typeof item.isLegal === 'boolean');
+}
+
 /* Legacy demo data removed: new installs and existing demo entries now start empty. */
 
 export default function App() {
@@ -45,7 +59,11 @@ export default function App() {
           storageLoadFailedRef.current = true;
           return [];
         }
-        return parsed.filter((entry): entry is CatchLogEntry => entry && typeof entry === 'object' && !String((entry as CatchLogEntry).id).startsWith('sample-'));
+        if (!parsed.every(isStoredCatchEntry)) {
+          storageLoadFailedRef.current = true;
+          return [];
+        }
+        return parsed.filter((entry) => !entry.id.startsWith('sample-'));
       }
     } catch (e) {
       console.error('Failed to parse saved catches:', e);
