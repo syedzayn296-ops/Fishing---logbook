@@ -65,6 +65,13 @@ const EQUATIONS: Record<string, WeightEquation> = {
     sampleRangeCm: [1.4, 64],
     sampleSize: 917,
   },
+  'Cape Stumpnose': {
+    measurement: 'standard_length', inputUnit: 'mm',
+    coefficient: 2.226e-5, exponent: 3.087, outputUnit: 'g',
+    source: 'Harrison 2001, South African estuaries; n=1,335',
+    sampleRangeCm: [1.1, 24],
+    sampleSize: 1335,
+  },
   'Shad / Elf (Bluefish)': {
     measurement: 'standard_length', inputUnit: 'mm',
     coefficient: 1.105e-5, exponent: 3.087, outputUnit: 'g',
