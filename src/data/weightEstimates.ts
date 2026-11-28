@@ -79,6 +79,11 @@ const EQUATIONS: Record<string, WeightEquation> = {
     sampleRangeCm: [1.4, 72],
     sampleSize: 680,
   },
+  'Javelin Grunter': {
+    measurement: 'total_length', inputUnit: 'mm',
+    coefficient: 0.0000657, exponent: 2.713, outputUnit: 'g',
+    source: 'van der Elst & Adkin 1991, KwaZulu-Natal; ORI 2013',
+  },
   'Eagle Ray (Arendrog)': {
     measurement: 'disc_width', inputUnit: 'cm',
     coefficient: 0.0000141, exponent: 3.06, outputUnit: 'kg',
@@ -109,6 +114,7 @@ const EQUATIONS: Record<string, WeightEquation> = {
 };
 
 export const ADDITIONAL_WEIGHT_SPECIES = [
+  'Javelin Grunter',
   'Eagle Ray (Arendrog)',
   'Largetooth Flounder',
   'Cape Sole',
