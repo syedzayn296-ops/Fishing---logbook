@@ -76,7 +76,7 @@ export const PilotRegistration: React.FC = () => {
   const registrationCount = registrations.length;
   const isFull = registrationCount >= 15;
   const canSubmit = form.fullName.trim().length >= 2 &&
-    form.mobile.replace(/\\D/g, '').length >= 7 &&
+    form.mobile.replace(/\D/g, '').length >= 7 &&
     form.fishingStyles.length > 0 &&
     form.contactConsent &&
     (form.preferredContact !== 'Email' || form.email.trim().length > 0);
@@ -144,7 +144,7 @@ export const PilotRegistration: React.FC = () => {
     if (!existingHash) {
       const first = window.prompt('Create a 6-digit organiser PIN. This is a basic privacy screen for the local registration station, not encryption.');
       if (!first) return;
-      if (!/^\\d{6}$/.test(first)) {
+      if (!/^\d{6}$/.test(first)) {
         window.alert('Please choose exactly 6 digits.');
         return;
       }
@@ -188,7 +188,7 @@ export const PilotRegistration: React.FC = () => {
       entry.fishingStyles.join('; '), entry.fishingArea, entry.preferredContact,
       entry.notes, 'Yes',
     ]);
-    const csv = [headers, ...rows].map((row) => row.map((value) => csvCell(String(value ?? ''))).join(',')).join('\\r\\n');
+    const csv = [headers, ...rows].map((row) => row.map((value) => csvCell(String(value ?? ''))).join(',')).join('\r\n');
     downloadFile(`tidecast-pilot-registrations-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
   };
 
