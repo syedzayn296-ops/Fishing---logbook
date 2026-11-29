@@ -65,7 +65,6 @@ async function hashPin(pin: string): Promise<string> {
 export const PilotRegistration: React.FC = () => {
   const [registrations, setRegistrations] = useState<PilotRegistrationEntry[]>(readRegistrations);
   const [view, setView] = useState<'intro' | 'form' | 'success' | 'admin'>('intro');
-  const [savedName, setSavedName] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [form, setForm] = useState({
@@ -87,7 +86,7 @@ export const PilotRegistration: React.FC = () => {
     [registrations],
   );
 
-  const updateForm = (field: keyof typeof form, value: string | boolean | FishingStyle[]) => {
+  const updateForm = <K extends keyof typeof form>(field: K, value: typeof form[K]) => {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
@@ -121,7 +120,6 @@ export const PilotRegistration: React.FC = () => {
       const next = [...registrations, entry];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setRegistrations(next);
-      setSavedName(entry.fullName);
       setForm({
         fullName: '', mobile: '', email: '', fishingStyles: [],
         fishingArea: '', preferredContact: 'WhatsApp', notes: '', contactConsent: false,
@@ -134,7 +132,6 @@ export const PilotRegistration: React.FC = () => {
   };
 
   const beginNextRegistration = () => {
-    setSavedName('');
     setForm({
       fullName: '', mobile: '', email: '', fishingStyles: [],
       fishingArea: '', preferredContact: 'WhatsApp', notes: '', contactConsent: false,
@@ -250,7 +247,7 @@ export const PilotRegistration: React.FC = () => {
 
           <fieldset><legend className="text-sm text-slate-300 mb-2">What type of fishing do you do? * <span className="text-slate-500">(choose all that apply)</span></legend><div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{FISHING_STYLES.map((style) => <label key={style} className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm cursor-pointer transition ${form.fishingStyles.includes(style) ? 'border-cyan-500/60 bg-cyan-950/30 text-cyan-200' : 'border-slate-700 bg-slate-950 text-slate-300'}`}><input type="checkbox" checked={form.fishingStyles.includes(style)} onChange={() => toggleStyle(style)} className="accent-cyan-400" />{style}</label>)}</div></fieldset>
 
-          <label className="block max-w-sm"><span className="text-sm text-slate-300">Preferred way for us to contact you</span><select value={form.preferredContact} onChange={(e) => updateForm('preferredContact', e.target.value)} className="mt-1.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-white focus:border-cyan-500 focus:outline-none"><option>WhatsApp</option><option>Email</option><option>Either</option></select></label>
+          <label className="block max-w-sm"><span className="text-sm text-slate-300">Preferred way for us to contact you</span><select value={form.preferredContact} onChange={(e) => updateForm('preferredContact', e.target.value as typeof form.preferredContact)} className="mt-1.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-white focus:border-cyan-500 focus:outline-none"><option>WhatsApp</option><option>Email</option><option>Either</option></select></label>
           <label className="block"><span className="text-sm text-slate-300">Anything you'd particularly like TideCast to help you with? <span className="text-slate-500">(optional)</span></span><textarea rows={3} value={form.notes} onChange={(e) => updateForm('notes', e.target.value)} className="mt-1.5 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-white focus:border-cyan-500 focus:outline-none" placeholder="Optional comments" /></label>
 
           <label className="flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-950/70 p-4"><input type="checkbox" checked={form.contactConsent} onChange={(e) => updateForm('contactConsent', e.target.checked)} className="mt-1 accent-cyan-400" /><span className="text-sm text-slate-300">I agree that the TideCast organiser may use these details to contact me about the 14-day pilot, invitations and pilot feedback. My details will not be added to unrelated marketing lists. *</span></label>
@@ -264,7 +261,7 @@ export const PilotRegistration: React.FC = () => {
         <div className="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-8 text-center space-y-4">
           <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto" />
           <h3 className="text-2xl font-bold text-white">Registration captured</h3>
-          <p className="text-slate-300">{savedName ? `Thank you, ${savedName}. Your details have been saved for the TideCast pilot.` : 'Your details have been saved for the TideCast pilot.'}</p>
+          <p className="text-slate-300">Your details have been saved for the TideCast pilot.</p>
           <p className="text-sm text-slate-400">The organiser will contact you with the pilot access link and next steps.</p>
           <button onClick={beginNextRegistration} className="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 transition">Finish / register next angler</button>
         </div>
