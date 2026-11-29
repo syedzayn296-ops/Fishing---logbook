@@ -15,6 +15,7 @@ import { FishingIntelligence } from './components/FishingIntelligence';
 import { FishingPlanner } from './components/FishingPlanner';
 import { RegulationsView } from './components/RegulationsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PilotRegistration } from './components/PilotRegistration';
 
 import { Waves, Sparkles, MapPin, Compass, AlertCircle } from 'lucide-react';
 
@@ -39,7 +40,7 @@ function isStoredCatchEntry(value: unknown): value is CatchLogEntry {
 /* Legacy demo data removed: new installs and existing demo entries now start empty. */
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations'>('tides');
+  const [activeTab, setActiveTab] = useState<'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations' | 'pilot'>('tides');
   const [selectedLocation, setSelectedLocation] = useState<CoastalLocation>(SA_FISHING_LOCATIONS[1]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [weather, setWeather] = useState<MarineWeatherData | null>(() => getCachedMarineWeather(SA_FISHING_LOCATIONS[1].lat, SA_FISHING_LOCATIONS[1].lon));
@@ -286,6 +287,8 @@ export default function App() {
         )}
 
         {activeTab === 'regulations' && <div className="animate-in fade-in duration-200"><RegulationsView /></div>}
+
+        {activeTab === 'pilot' && <PilotRegistration />}
       </main>
 
       <footer className="border-t border-slate-800 bg-slate-950 text-slate-500 text-xs py-5 mt-8">
