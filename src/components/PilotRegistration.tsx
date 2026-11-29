@@ -169,6 +169,18 @@ export const PilotRegistration: React.FC = () => {
     setView('admin');
   };
 
+  const deleteRegistration = (id: string) => {
+    const entry = registrations.find((item) => item.id === id);
+    if (!entry || !window.confirm(`Remove the registration for ${entry.fullName}? This cannot be undone.`)) return;
+    try {
+      const next = registrations.filter((item) => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setRegistrations(next);
+    } catch {
+      window.alert('The registration could not be removed from this browser.');
+    }
+  };
+
   const exportCsv = () => {
     const headers = ['Registered at', 'Full name', 'Mobile / WhatsApp', 'Email', 'Fishing styles', 'Fishing area', 'Preferred contact', 'Notes', 'Contact consent'];
     const rows = sortedRegistrations.map((entry) => [
@@ -272,7 +284,7 @@ export const PilotRegistration: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><div><p className="text-xs uppercase tracking-wider text-cyan-400 font-bold">Organiser area</p><h3 className="text-xl font-bold text-white">Pilot registrations ({registrationCount})</h3></div><button onClick={returnToIntro} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft className="w-4 h-4" /> Lock / return</button></div>
           <div className="flex flex-wrap gap-3"><button onClick={exportCsv} disabled={registrationCount === 0} className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 font-bold px-4 py-2.5 text-sm"><Download className="w-4 h-4" /> Export spreadsheet (CSV)</button><button onClick={exportJsonBackup} disabled={registrationCount === 0} className="inline-flex items-center gap-2 rounded-lg border border-slate-600 hover:bg-slate-800 text-slate-200 px-4 py-2.5 text-sm"><ShieldCheck className="w-4 h-4" /> Download JSON backup</button></div>
           <p className="text-xs text-amber-200/80">These records exist only in this browser on this PC. Export the CSV for your contact list and keep the JSON backup somewhere safe before clearing browser data.</p>
-          {registrationCount === 0 ? <p className="text-sm text-slate-400">No registrations have been captured yet.</p> : <div className="overflow-x-auto rounded-lg border border-slate-700"><table className="min-w-full text-sm"><thead className="bg-slate-800 text-slate-300"><tr>{['Name', 'Mobile', 'Email', 'Fishing style', 'Area', 'Contact'].map((heading) => <th key={heading} className="text-left px-3 py-2 font-semibold whitespace-nowrap">{heading}</th>)}</tr></thead><tbody>{sortedRegistrations.map((entry) => <tr key={entry.id} className="border-t border-slate-800"><td className="px-3 py-2 text-white whitespace-nowrap">{entry.fullName}</td><td className="px-3 py-2 text-slate-300 whitespace-nowrap">{entry.mobile}</td><td className="px-3 py-2 text-slate-300">{entry.email || '—'}</td><td className="px-3 py-2 text-slate-300">{entry.fishingStyles.join(', ')}</td><td className="px-3 py-2 text-slate-300">{entry.fishingArea || '—'}</td><td className="px-3 py-2 text-slate-300 whitespace-nowrap">{entry.preferredContact}</td></tr>)}</tbody></table></div>}
+          {registrationCount === 0 ? <p className="text-sm text-slate-400">No registrations have been captured yet.</p> : <div className="overflow-x-auto rounded-lg border border-slate-700"><table className="min-w-full text-sm"><thead className="bg-slate-800 text-slate-300"><tr>{['Name', 'Mobile', 'Email', 'Fishing style', 'Area', 'Contact', ''].map((heading) => <th key={heading} className="text-left px-3 py-2 font-semibold whitespace-nowrap">{heading}</th>)}</tr></thead><tbody>{sortedRegistrations.map((entry) => <tr key={entry.id} className="border-t border-slate-800"><td className="px-3 py-2 text-white whitespace-nowrap">{entry.fullName}</td><td className="px-3 py-2 text-slate-300 whitespace-nowrap">{entry.mobile}</td><td className="px-3 py-2 text-slate-300">{entry.email || '—'}</td><td className="px-3 py-2 text-slate-300">{entry.fishingStyles.join(', ')}</td><td className="px-3 py-2 text-slate-300">{entry.fishingArea || '—'}</td><td className="px-3 py-2 text-slate-300 whitespace-nowrap">{entry.preferredContact}</td><td className="px-3 py-2"><button onClick={() => deleteRegistration(entry.id)} className="text-xs text-rose-300 hover:text-rose-200 whitespace-nowrap">Remove</button></td></tr>)}</tbody></table></div>}
         </div>
       )}
     </section>
