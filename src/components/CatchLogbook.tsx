@@ -5,11 +5,16 @@ import { SA_FISHING_LOCATIONS } from '../data/saLocations';
 import { BookOpen, Plus, Trash2, Calendar, MapPin, Fish, AlertCircle, CheckCircle2, Award, Scale, Ruler, Search, BarChart3, X, Filter, Compass } from 'lucide-react';
 import { CatchSpeciesBarChart } from './CatchSpeciesBarChart';
 import { ProductiveSpotsMap } from './ProductiveSpotsMap';
+import { CatchBackupRestore } from './CatchBackupRestore';
+import { ADDITIONAL_WEIGHT_SPECIES, estimateCatchWeightKg, getCatchMeasurementLabel, getCatchMeasurementType } from '../data/weightEstimates';
 
 interface CatchLogbookProps {
   entries: CatchLogEntry[];
   onAddEntry: (entry: CatchLogEntry) => void;
   onDeleteEntry: (id: string) => void;
+  onRestoreEntries: (entries: CatchLogEntry[]) => void;
+  saveError?: boolean;
+  loadError?: boolean;
   defaultLocation?: string;
   defaultTideState?: string;
 }
@@ -18,6 +23,9 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
   entries,
   onAddEntry,
   onDeleteEntry,
+  onRestoreEntries,
+  saveError = false,
+  loadError = false,
   defaultLocation = 'False Bay',
   defaultTideState = 'Rising (Flood)',
 }) => {
@@ -52,6 +60,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
       id: `catch-${Date.now()}`,
       speciesName: finalSpecies,
       lengthCm: lengthCm ? parseFloat(lengthCm) : undefined,
+      measurementType: getCatchMeasurementType(finalSpecies) ?? undefined,
       weightKg: weightKg ? parseFloat(weightKg) : undefined,
       location,
       baitOrLure: baitOrLure.trim() || 'Not specified',
@@ -93,6 +102,24 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
 
   return (
     <div className="space-y-6">
+      <CatchBackupRestore entries={entries} onRestore={onRestoreEntries} />
+      {loadError && (
+        <div role="alert" className="rounded-xl border border-amber-700 bg-amber-950/60 p-3 text-xs text-amber-200">
+          <strong>Existing catch data could not be read.</strong> TideCast has deliberately not overwritten the stored data. The diary may appear empty until you restore a valid JSON backup. Do not clear this browser’s site data.
+        </div>
+      )}
+      {saveError && (
+        <div role="alert" className="rounded-xl border border-rose-700 bg-rose-950/60 p-3 text-xs text-rose-200">
+          <strong>Catch diary could not be saved to this device.</strong> Your latest changes may be lost if you close or refresh the app. Export a backup if your existing records are still visible, and check available browser storage.
+        </div>
+      )}
+      {!loadError && entries.length === 0 && (
+        <div className="rounded-xl border border-cyan-500/25 bg-cyan-950/30 p-4 space-y-2">
+          <p className="text-sm font-semibold text-cyan-100">Your TideCast diary is ready for your first catch.</p>
+          <p className="text-xs leading-relaxed text-slate-300">This is a fresh, personal logbook — no sample catches have been added. Your records are stored in this browser on this device, not in an online account. Back up your diary regularly using the JSON option above; it preserves attached catch photos.</p>
+          <p className="text-xs text-slate-400">Changing devices, using a different browser, or clearing this browser’s site data will not transfer your catches automatically.</p>
+        </div>
+      )}
       
       {/* Top Banner & Quick Stats */}
       <div className="bg-gradient-to-r from-emerald-950/70 via-slate-900 to-cyan-950/70 border border-emerald-500/20 rounded-2xl p-5 shadow-xl">
@@ -246,7 +273,11 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
               </label>
               <select
                 value={speciesName}
-                onChange={(e) => setSpeciesName(e.target.value)}
+                onChange={(e) => {
+                  const nextSpecies = e.target.value;
+                  setSpeciesName(nextSpecies);
+                  setWeightKg(estimateCatchWeightKg(nextSpecies, lengthCm) ?? '');
+                }}
                 className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500"
               >
                 {SA_SPECIES_DATABASE.map((s) => (
@@ -254,6 +285,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
                     {s.commonName}
                   </option>
                 ))}
+                <optgroup label="Additional species with measurement references">{ADDITIONAL_WEIGHT_SPECIES.map((name) => <option key={name} value={name}>{name}</option>)}</optgroup>
                 <option value="Other">Other / Unlisted Species</option>
               </select>
             </div>
@@ -274,20 +306,24 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
               </div>
             )}
 
-            {/* Length (cm) */}
+            {/* Fork Length (cm) */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1">
-                Length (cm)
+                {getCatchMeasurementLabel(speciesName)}
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  step="0.5"
+                  step="any"
                   min="5"
                   max="350"
                   placeholder={minLegal ? `Min legal: ${minLegal}cm` : 'e.g. 45'}
                   value={lengthCm}
-                  onChange={(e) => setLengthCm(e.target.value)}
+                  onChange={(e) => {
+                    const nextLength = e.target.value;
+                    setLengthCm(nextLength);
+                    setWeightKg(estimateCatchWeightKg(speciesName, nextLength) ?? '');
+                  }}
                   className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
                 />
                 <Ruler className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
@@ -304,21 +340,24 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
             {/* Weight (kg) */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1">
-                Weight (kg) - Optional
+                Estimated Weight (kg)
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  step="0.1"
+                  step="any"
                   min="0.1"
                   max="400"
-                  placeholder="e.g. 2.4"
+                  placeholder={estimateCatchWeightKg(speciesName, lengthCm) || "Enter manually if known"}
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
                 />
                 <Scale className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
               </div>
+              <span className="text-[10px] block mt-1 text-slate-400">
+                Species-based estimate using the measurement type shown above, where a documented species-specific relationship is available. You can edit it or enter a measured weight.
+              </span>
             </div>
 
             {/* Location */}
@@ -423,7 +462,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
           <div>
             <h4 className="text-sm font-semibold text-slate-300">No catches logged yet</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-              Start building your South African angling history. Log your fish with length, location, and tide stage.
+              Record your first real catch to start building your South African angling history. Add the details you know — you can leave measurements blank.
             </p>
           </div>
           <button
@@ -495,7 +534,7 @@ export const CatchLogbook: React.FC<CatchLogbookProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-800 text-xs">
                   {entry.lengthCm && (
                     <div className="bg-slate-800/40 p-2 rounded-lg">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">Length</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{entry.measurementType === 'fork_length' ? 'Fork length' : entry.measurementType === 'total_length' ? 'Total length' : entry.measurementType === 'disc_width' ? 'Disc width' : entry.measurementType === 'standard_length' ? 'Standard length' : 'Length'}</span>
                       <span className="text-sm font-bold text-cyan-300 font-mono">{entry.lengthCm} cm</span>
                     </div>
                   )}

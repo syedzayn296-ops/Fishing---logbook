@@ -42,12 +42,12 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
                 {!isOnline ? 'Offline Angling Mode Active' : 'Serving Cached Weather Snapshot'}
               </span>
               <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">
-                100% Offline Capable
+                Core Features Work Offline
               </span>
             </div>
             <p className="text-[11px] text-slate-300 mt-0.5">
               {!isOnline
-                ? `No internet connection detected. All 14 South African tide curves, solunar feeding windows, and cached weather for this spot (${cachedTimeStr ? `saved at ${cachedTimeStr}` : 'offline snapshot'}) remain fully accessible.`
+                ? `No internet connection detected. The local tide model, solunar windows, species guide, and saved catch diary remain available. AI fish identification and fresh tide/weather updates need an internet connection.`
                 : `Network is online, using local cache (${cachedTimeStr ? `cached at ${cachedTimeStr}` : 'offline snapshot'}).`}
             </p>
           </div>

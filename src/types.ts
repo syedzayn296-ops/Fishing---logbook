@@ -103,6 +103,7 @@ export interface CatchLogEntry {
   id: string;
   speciesName: string;
   lengthCm?: number;
+  measurementType?: 'fork_length' | 'total_length' | 'disc_width' | 'standard_length';
   weightKg?: number;
   location: string;
   baitOrLure: string;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { CoastalLocation, MarineWeatherData, CatchLogEntry, TideExtremum, TidePoint, TideSourceInfo } from './types';
 import { SA_FISHING_LOCATIONS } from './data/saLocations';
 import { calculateTidesForDay, getMoonPhaseInfo, getSolunarPeriods } from './utils/tideEngine';
@@ -15,6 +15,7 @@ import { FishingIntelligence } from './components/FishingIntelligence';
 import { FishingPlanner } from './components/FishingPlanner';
 import { RegulationsView } from './components/RegulationsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PilotRegistration } from './components/PilotRegistration';
 
 import { Waves, Sparkles, MapPin, Compass, AlertCircle } from 'lucide-react';
 
@@ -22,10 +23,24 @@ const STORAGE_KEY = 'sa_fishing_logbook_v1';
 const WEATHER_REFRESH_MS = 60 * 60 * 1000;
 const TIDE_CLOCK_REFRESH_MS = 60 * 1000;
 
+function isStoredCatchEntry(value: unknown): value is CatchLogEntry {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === 'string' && item.id.length > 0 &&
+    typeof item.speciesName === 'string' && typeof item.location === 'string' &&
+    typeof item.baitOrLure === 'string' && typeof item.tideState === 'string' &&
+    typeof item.timestamp === 'string' && !Number.isNaN(Date.parse(item.timestamp)) &&
+    (item.lengthCm === undefined || (typeof item.lengthCm === 'number' && Number.isFinite(item.lengthCm))) &&
+    (item.weightKg === undefined || (typeof item.weightKg === 'number' && Number.isFinite(item.weightKg))) &&
+    (item.notes === undefined || typeof item.notes === 'string') &&
+    (item.photoUrl === undefined || typeof item.photoUrl === 'string') &&
+    (item.isLegal === undefined || typeof item.isLegal === 'boolean');
+}
+
 /* Legacy demo data removed: new installs and existing demo entries now start empty. */
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations'>('tides');
+  const [activeTab, setActiveTab] = useState<'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations' | 'pilot'>('tides');
   const [selectedLocation, setSelectedLocation] = useState<CoastalLocation>(SA_FISHING_LOCATIONS[1]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [weather, setWeather] = useState<MarineWeatherData | null>(() => getCachedMarineWeather(SA_FISHING_LOCATIONS[1].lat, SA_FISHING_LOCATIONS[1].lon));
@@ -33,15 +48,27 @@ export default function App() {
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [liveTide, setLiveTide] = useState<{ curvePoints: TidePoint[]; extrema: TideExtremum[]; source: TideSourceInfo } | null>(null);
 
+  const storageLoadFailedRef = useRef(false);
+  const [catchSaveError, setCatchSaveError] = useState(false);
+
   const [catches, setCatches] = useState<CatchLogEntry[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as CatchLogEntry[];
-        return Array.isArray(parsed) ? parsed.filter((entry) => !String(entry.id).startsWith('sample-')) : [];
+        const parsed: unknown = JSON.parse(saved);
+        if (!Array.isArray(parsed)) {
+          storageLoadFailedRef.current = true;
+          return [];
+        }
+        if (!parsed.every(isStoredCatchEntry)) {
+          storageLoadFailedRef.current = true;
+          return [];
+        }
+        return parsed.filter((entry) => !entry.id.startsWith('sample-'));
       }
     } catch (e) {
       console.error('Failed to parse saved catches:', e);
+      storageLoadFailedRef.current = true;
     }
     // Fresh installs start empty so Fishing Intelligence is based only on the angler's real catches.
     // Also remove the old built-in demo catches from existing local storage.
@@ -49,8 +76,15 @@ export default function App() {
   });
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(catches)); }
-    catch (e) { console.error('Failed to save catches:', e); }
+    // Never overwrite an unreadable existing logbook with an empty array.
+    if (storageLoadFailedRef.current) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catches));
+      setCatchSaveError(false);
+    } catch (e) {
+      console.error('Failed to save catches:', e);
+      setCatchSaveError(true);
+    }
   }, [catches]);
 
   // Keep the "NOW" tide status and current tide trend moving while the app stays open.
@@ -206,6 +240,11 @@ export default function App() {
 
   const handleDeleteCatch = (id: string) => setCatches((prev) => prev.filter((c) => c.id !== id));
 
+  const handleRestoreCatches = (restored: CatchLogEntry[]) => {
+    storageLoadFailedRef.current = false;
+    setCatches(restored);
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
       <Header activeTab={activeTab} setActiveTab={setActiveTab} selectedLocation={selectedLocation} setSelectedLocation={setSelectedLocation} selectedDate={selectedDate} setSelectedDate={setSelectedDate} currentTideHeight={tideData.currentHeight} currentTideTrend={tideData.currentTrend} moonInfo={moonInfo} />
@@ -243,11 +282,13 @@ export default function App() {
           <div className="animate-in fade-in duration-200">
             <CatchInsights entries={catches} />
             <FishingIntelligence entries={catches} />
-            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
+            <CatchLogbook entries={catches} onAddEntry={handleAddCatch} onDeleteEntry={handleDeleteCatch} onRestoreEntries={handleRestoreCatches} saveError={catchSaveError} loadError={storageLoadFailedRef.current} defaultLocation={selectedLocation.name} defaultTideState={tideData.currentTrend} />
           </div>
         )}
 
         {activeTab === 'regulations' && <div className="animate-in fade-in duration-200"><RegulationsView /></div>}
+
+        {activeTab === 'pilot' && <PilotRegistration />}
       </main>
 
       <footer className="border-t border-slate-800 bg-slate-950 text-slate-500 text-xs py-5 mt-8">

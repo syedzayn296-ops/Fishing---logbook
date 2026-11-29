@@ -1,12 +1,12 @@
 import React from 'react';
 import { CoastalLocation, MoonPhaseInfo } from '../types';
 import { SA_FISHING_LOCATIONS } from '../data/saLocations';
-import { MapPin, Calendar, Waves, Moon, ShieldCheck, Compass, BookOpen, Camera, Fish } from 'lucide-react';
+import { MapPin, Calendar, Waves, Moon, ShieldCheck, Compass, BookOpen, Camera, Fish, Users } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
-  activeTab: 'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations';
-  setActiveTab: (tab: 'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations') => void;
+  activeTab: 'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations' | 'pilot';
+  setActiveTab: (tab: 'tides' | 'species' | 'ai-identify' | 'logbook' | 'regulations' | 'pilot') => void;
   selectedLocation: CoastalLocation;
   setSelectedLocation: (loc: CoastalLocation) => void;
   selectedDate: Date;
@@ -188,6 +188,18 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <BookOpen className="w-4 h-4 text-emerald-400" />
             <span>Catch Logbook</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('pilot')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+              activeTab === 'pilot'
+                ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-semibold'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+            }`}
+          >
+            <Users className="w-4 h-4 text-violet-400" />
+            <span>Pilot Programme</span>
           </button>
 
           <button
